@@ -28,7 +28,7 @@ class EncoderConfigurationTests(unittest.TestCase):
         helper = SimpleNamespace(configure_inputs=Mock(side_effect=record))
         spec = importlib.util.spec_from_file_location("ky040_configuration_test", ROOT / "ky040.py")
         module = importlib.util.module_from_spec(spec)
-        with patch.dict(sys.modules, {"periphery": SimpleNamespace(GPIO=FakeGPIO), "gar_gpio_debounce": helper}), patch.dict(os.environ, {"GAR_GPIO_CHIP": "/dev/gpiochip2"}):
+        with patch.dict(sys.modules, {"periphery": SimpleNamespace(GPIO=FakeGPIO), "gar_gpio_debounce": helper}), patch.dict(os.environ, {"EVV_GPIO_CHIP": "/dev/gpiochip2"}):
             sys.path.insert(0, str(ROOT))
             try:
                 spec.loader.exec_module(module)

@@ -4,7 +4,7 @@
 Copied from gar-stream-rx (board-agnostic - only used here for gar-stream-tx's
 optional local preview branch). No framebuffer/fbtft kernel driver needed -
 this talks to the panel directly over /dev/spidevX.Y and toggles DC/RESET
-through periphery.GPIO. GAR_GPIO_CHIP selects the Linux GPIO character device;
+through periphery.GPIO. EVV_GPIO_CHIP selects the Linux GPIO character device;
 the legacy sysfs API is used only when that variable is intentionally omitted.
 
 Only a write-only subset is implemented (enough to blit RGB565 frames),
@@ -19,7 +19,7 @@ from periphery import GPIO
 
 
 def _open_gpio(line, direction):
-    chip = os.environ.get("GAR_GPIO_CHIP")
+    chip = os.environ.get("EVV_GPIO_CHIP")
     return GPIO(chip, line, direction) if chip else GPIO(line, direction)
 
 # ILI9341 command set (subset)

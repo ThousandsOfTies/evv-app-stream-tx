@@ -24,7 +24,7 @@ class MetricsWriter:
     """
 
     def __init__(self, path: str | None = None) -> None:
-        configured_path = path or os.environ.get("GAR_STREAM_METRICS_PATH")
+        configured_path = path or os.environ.get("EVV_STREAM_METRICS_PATH")
         self.path = Path(configured_path) if configured_path else None
 
     @property

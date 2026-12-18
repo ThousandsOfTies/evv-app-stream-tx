@@ -1,7 +1,7 @@
 # evv-app-stream-tx — Raspberry Pi 5 + OV3660 USB カメラ（TX 側）
 
-Productの配線からSPI設定を渡す場合は`GAR_LCD_SPI_BUS`、`GAR_LCD_SPI_DEVICE`、
-`GAR_LCD_SPI_MAX_HZ`を使用します。未指定時は従来どおりbus 0、CS 0、24MHzです。
+Productの配線からSPI設定を渡す場合は`EVV_LCD_SPI_BUS`、`EVV_LCD_SPI_DEVICE`、
+`EVV_LCD_SPI_MAX_HZ`を使用します。未指定時は従来どおりbus 0、CS 0、24MHzです。
 Productは基板プロファイルと配線CSVを選び、このアプリへ環境変数で渡します。
 
 **目的:** [evv-app-stream-rx](https://github.com/ThousandsOfTies/evv-app-stream-rx)（Luckfox Lyra Plus のビデオ
@@ -26,7 +26,7 @@ UDP discoveryで自己広告し、RXから送信要求が届いた間だけ要�
 RX に送るクリーンなプログラム映像とは別に、同じ変換済みフレームとローカル用Overlayを
 TX 上の SPI パネルにも描画できる
 — 詳しくは「アーキテクチャ」と「1. 配線」を参照。ディスプレイを繋がない
-場合は `GAR_LOCAL_DISPLAY=0` を指定して無効化できる。
+場合は `EVV_LOCAL_DISPLAY=0` を指定して無効化できる。
 
 ## アーキテクチャ
 
@@ -84,7 +84,7 @@ control planeは`gar-stream/1` JSON messageをUDP 5601で交換する。TXは
 利用できない。
 
 同一LANではbroadcastだけで設定不要。broadcastが届かないnetworkではRX側の
-`GAR_STREAM_DISCOVERY_PEERS`からTXへ`source_query`を送る。TX側にはRX addressの
+`EVV_STREAM_DISCOVERY_PEERS`からTXへ`source_query`を送る。TX側にはRX addressの
 固定設定もnetwork別の分岐も持たせない。
 
 ## 1. 配線
@@ -123,7 +123,7 @@ GPIO, `SDI(MOSI)`→SPI0 MOSI, `SCK`→SPI0 SCLK, `LED`→3.3V）。Raspberry Pi
 通常のGAR実機deployでは設定なしで起動できる。hostnameからSource ID/表示名を作り、
 UDP 5601で自己広告する。`/etc/gar/gar-stream-tx.env`はカメラ、LCD、Source表示名を
 defaultから変える場合だけ使用する任意設定である。Raspberry Pi 5では実機entry pointが
-`GAR_GPIO_CHIP=/dev/gpiochip0`を設定し、BCM番号を同chipのline番号として開く。
+`EVV_GPIO_CHIP=/dev/gpiochip0`を設定し、BCM番号を同chipのline番号として開く。
 また、接続中のUVCカメラが広告する2048x1536 MJPEG capture modeに合わせて30fpsを
 既定とするが、`videorate`後の配信は15fps固定である。TXにRXのIP設定は存在しない。
 
@@ -243,7 +243,7 @@ python3 camera_tx.py
 - **KY-040 を回してもサイズが変わらない**: 配線/GPIO 番号を確認
   （[evv-app-stream-rx/README.md](https://github.com/ThousandsOfTies/evv-app-stream-rx/blob/main/README.md) と同じ症状・対策）。
 - **RXのSource一覧に出ない**: 同一LANでUDP 5601が通るか確認する。ルーターや
-  cloud networkを越える場合はRX側だけに`GAR_STREAM_DISCOVERY_PEERS=<TX address>`を
+  cloud networkを越える場合はRX側だけに`EVV_STREAM_DISCOVERY_PEERS=<TX address>`を
   設定する。
 - **選択できるが映像が来ない**: RXからTXへのUDP 5601と、TXから要求元RXへの
   RTP/UDP 5600が通るか確認する。TXログのreceiver一覧にRXが追加されるかも確認する。
@@ -293,7 +293,7 @@ python3 camera_tx.py
 
 ## KY-040のGPIO入力デバウンス
 
-`GAR_ENC_DEBOUNCE_US`で、CLK・DT・SWの入力フィルター要求値をマイクロ秒で指定します。
+`EVV_ENC_DEBOUNCE_US`で、CLK・DT・SWの入力フィルター要求値をマイクロ秒で指定します。
 アプリ単体の既定値は0、範囲は0〜1000000です。Productが機種ごとの初期値を明示し、
 シミュレータは0で物理タイミングの影響を避けます。
 Python版の初期化は`KY040(..., debounce_us=CONFIG["enc_debounce_us"])`です。

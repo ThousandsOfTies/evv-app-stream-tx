@@ -6,7 +6,7 @@ emits exactly one menu step per completed detent and rejects contact bounce.
 
 Note: most KY-040 breakout boards don't have onboard pull-ups/downs on
 CLK/DT/SW. If the encoder is jittery, add 10k pull-up resistors to 3.3V on
-CLK/DT/SW (see README). GAR_GPIO_CHIP selects the Linux GPIO character device;
+CLK/DT/SW (see README). EVV_GPIO_CHIP selects the Linux GPIO character device;
 omitting it retains compatibility with the legacy sysfs backend.
 """
 import os
@@ -20,7 +20,7 @@ from quadrature import QuadratureDecoder
 
 
 def _open_gpio(line, direction):
-    chip = os.environ.get("GAR_GPIO_CHIP")
+    chip = os.environ.get("EVV_GPIO_CHIP")
     gpio = GPIO(chip, line, direction) if chip else GPIO(line, direction)
     if direction == "in":
         try:
@@ -86,9 +86,9 @@ class KY040:
         self.bounce_s = bounce_ms / 1000.0
         self.press_debounce_s = press_debounce_ms / 1000.0
         # Keep physical-input evidence in the service journal during the
-        # current hardware-in-the-loop investigation. Set GAR_ROTARY_DEBUG=0
+        # current hardware-in-the-loop investigation. Set EVV_ROTARY_DEBUG=0
         # to silence it after the encoder has been qualified.
-        self.debug = os.environ.get("GAR_ROTARY_DEBUG", "1") != "0"
+        self.debug = os.environ.get("EVV_ROTARY_DEBUG", "1") != "0"
 
         self.counter = 0
         self._running = False

@@ -28,7 +28,7 @@ class CameraConfigurationTests(unittest.TestCase):
         self.assertEqual((0, 0, 24000000), (config['spi_bus'], config['spi_device'], config['spi_max_hz']))
 
     def test_product_can_select_spi_bus_chip_select_and_speed(self):
-        config = self.load({'GAR_LCD_SPI_BUS': '1', 'GAR_LCD_SPI_DEVICE': '2', 'GAR_LCD_SPI_MAX_HZ': '12000000'})
+        config = self.load({'EVV_LCD_SPI_BUS': '1', 'EVV_LCD_SPI_DEVICE': '2', 'EVV_LCD_SPI_MAX_HZ': '12000000'})
         self.assertEqual((1, 2, 12000000), (config['spi_bus'], config['spi_device'], config['spi_max_hz']))
 
 

@@ -60,10 +60,10 @@ def _optional_env_int(name):
 
 
 CONFIG = {
-    "enc_debounce_us": int(os.environ.get("GAR_ENC_DEBOUNCE_US", "0")),
-    "enc_clk_gpio": int(os.environ.get("GAR_ENC_CLK_GPIO", "17")),
-    "enc_dt_gpio": int(os.environ.get("GAR_ENC_DT_GPIO", "27")),
-    "enc_sw_gpio": int(os.environ.get("GAR_ENC_SW_GPIO", "22")),
+    "enc_debounce_us": int(os.environ.get("EVV_ENC_DEBOUNCE_US", "0")),
+    "enc_clk_gpio": int(os.environ.get("EVV_ENC_CLK_GPIO", "17")),
+    "enc_dt_gpio": int(os.environ.get("EVV_ENC_DT_GPIO", "27")),
+    "enc_sw_gpio": int(os.environ.get("EVV_ENC_SW_GPIO", "22")),
     "camera_device": os.environ.get("GAR_CAMERA_DEVICE", "/dev/video0"),
     # Native capture mode. The current Pi camera advertises
     # 2048x1536/30fps MJPEG; override these values for another UVC device.
@@ -74,27 +74,27 @@ CONFIG = {
     "native_width": int(os.environ.get("GAR_CAMERA_WIDTH", "2048")),
     "native_height": int(os.environ.get("GAR_CAMERA_HEIGHT", "1536")),
     "native_fps": int(os.environ.get("GAR_CAMERA_FPS", "30")),
-    "camera_caps": os.environ.get("GAR_CAMERA_CAPS", "image/jpeg"),
-    "camera_io_mode": os.environ.get("GAR_CAMERA_IO_MODE", "auto"),
+    "camera_caps": os.environ.get("EVV_CAMERA_CAPS", "image/jpeg"),
+    "camera_io_mode": os.environ.get("EVV_CAMERA_IO_MODE", "auto"),
     # A deterministic source lets the headless GAR simulation exercise the
     # complete RTP path without requiring a browser to feed v4l2loopback.
     # Physical deployments retain the UVC camera path by default.
-    "camera_test_pattern": os.environ.get("GAR_CAMERA_TEST_PATTERN", "0") == "1",
-    "source_id": os.environ.get("GAR_STREAM_SOURCE_ID", f"{socket.gethostname()}-tx"),
-    "source_name": os.environ.get("GAR_STREAM_SOURCE_NAME", socket.gethostname()),
+    "camera_test_pattern": os.environ.get("EVV_CAMERA_TEST_PATTERN", "0") == "1",
+    "source_id": os.environ.get("EVV_STREAM_SOURCE_ID", f"{socket.gethostname()}-tx"),
+    "source_name": os.environ.get("EVV_STREAM_SOURCE_NAME", socket.gethostname()),
     "discovery_port": int(
-        os.environ.get("GAR_STREAM_DISCOVERY_PORT", str(DEFAULT_DISCOVERY_PORT))
+        os.environ.get("EVV_STREAM_DISCOVERY_PORT", str(DEFAULT_DISCOVERY_PORT))
     ),
     "jpeg_quality": 85,
     # Optional local preview: an ILI9341 wired directly to this Pi 5 over
     # SPI (same driver/wiring as gar-stream-rx). Leave False if you don't
     # have a panel attached to the TX board.
-    "local_display": os.environ.get("GAR_LOCAL_DISPLAY", "0") == "1",
-    "spi_bus": int(os.environ.get("GAR_LCD_SPI_BUS", "0")),
-    "spi_device": int(os.environ.get("GAR_LCD_SPI_DEVICE", "0")),
-    "spi_max_hz": int(os.environ.get("GAR_LCD_SPI_MAX_HZ", "24000000")),
-    "dc_gpio": _optional_env_int("GAR_LCD_DC_GPIO"),
-    "rst_gpio": _optional_env_int("GAR_LCD_RST_GPIO"),
+    "local_display": os.environ.get("EVV_LOCAL_DISPLAY", "0") == "1",
+    "spi_bus": int(os.environ.get("EVV_LCD_SPI_BUS", "0")),
+    "spi_device": int(os.environ.get("EVV_LCD_SPI_DEVICE", "0")),
+    "spi_max_hz": int(os.environ.get("EVV_LCD_SPI_MAX_HZ", "24000000")),
+    "dc_gpio": _optional_env_int("EVV_LCD_DC_GPIO"),
+    "rst_gpio": _optional_env_int("EVV_LCD_RST_GPIO"),
 }
 
 # 4:3 profiles keep the receiver's 320x240 ILI9341 free of letterboxing.
