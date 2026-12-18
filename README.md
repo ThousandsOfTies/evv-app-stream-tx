@@ -1,10 +1,10 @@
-# gar-stream-tx — Raspberry Pi 5 + OV3660 USB カメラ（TX 側）
+# evv-app-stream-tx — Raspberry Pi 5 + OV3660 USB カメラ（TX 側）
 
 Productの配線からSPI設定を渡す場合は`GAR_LCD_SPI_BUS`、`GAR_LCD_SPI_DEVICE`、
 `GAR_LCD_SPI_MAX_HZ`を使用します。未指定時は従来どおりbus 0、CS 0、24MHzです。
 Productは基板プロファイルと配線CSVを選び、このアプリへ環境変数で渡します。
 
-**目的:** [gar-stream-rx](https://github.com/ThousandsOfTies/gar-stream-rx)（Luckfox Lyra Plus のビデオ
+**目的:** [evv-app-stream-rx](https://github.com/ThousandsOfTies/evv-app-stream-rx)（Luckfox Lyra Plus のビデオ
 モニター）へ MJPEG/RTP Sourceを提供するTX側。TXはRXのaddressを保持せず、
 UDP discoveryで自己広告し、RXから送信要求が届いた間だけ要求元へ配信する。カメラは
 
@@ -39,7 +39,7 @@ TX 上の SPI パネルにも描画できる
   `multiudpsink`のclientとして追加する。
 - **ローカルプレビュー分岐**（`local_display=True` のときだけ追加）:
   `videoconvert/videoscale → RGB565 → appsink` で Python 側が受け取り、
-  ILI9341 に SPI で blit する（gar-stream-rx の `video_monitor.py` と同じ
+  ILI9341 に SPI で blit する（evv-app-stream-rx の `video_monitor.py` と同じ
   appsink → blit の作り）。
 
 ```mermaid
@@ -47,7 +47,7 @@ flowchart LR
     CAM["USB UVC camera\n(native 2048x1536@30fps MJPEG on current Pi)"] --> DEC["jpegdec"]
     DEC --> TEE["tee"]
     TEE --> NET["videoscale/videorate\n! capsfilter(out_caps)\n! jpegenc"]
-    NET --> RTP["rtpjpegpay ! multiudpsink"] --> RX["selected gar-stream-rx\n:5600"]
+    NET --> RTP["rtpjpegpay ! multiudpsink"] --> RX["selected evv-app-stream-rx\n:5600"]
     TX -. "Source advertise :5601" .-> RX
     RX -. "stream request lease" .-> TX
     TEE -. "local_display=True" .-> PREV["videoconvert/videoscale\n! RGB565 ! appsink"]
@@ -70,7 +70,7 @@ GStreamer は **PyGObject** 経由でプロセス内に常駐させ（`gst-launc
 デコード→リサイズ→フレーム間引き→再エンコードする構成にして、
 `v4l2-ctl --list-formats-ext` を確認していなくても確実に動く方を優先した。
 実際のモード一覧を確認できて、目的のサイズ/レートが native mode として
-存在するとわかれば、[gar-stream-rx/README.md](https://github.com/ThousandsOfTies/gar-stream-rx/blob/main/README.md)
+存在するとわかれば、[evv-app-stream-rx/README.md](https://github.com/ThousandsOfTies/evv-app-stream-rx/blob/main/README.md)
 の直接 `rtpjpegpay` パイプライン（デコード/エンコード無し）に固定した方が
 CPU 負荷は下がる。
 
@@ -102,7 +102,7 @@ Raspberry Pi 5 の BCM GPIO 番号をそのまま使う（Luckfox と違い `luc
 
 配線が違う場合は `camera_tx.py` の `CONFIG` を書き換える。KY-040 ボードは
 `CLK`/`DT`/`SW` にプルアップが無いことが多いので、読み取りがガタつく場合は
-3.3V に 10kΩ でプルアップする（[gar-stream-rx/README.md](https://github.com/ThousandsOfTies/gar-stream-rx/blob/main/README.md)
+3.3V に 10kΩ でプルアップする（[evv-app-stream-rx/README.md](https://github.com/ThousandsOfTies/evv-app-stream-rx/blob/main/README.md)
 の同じ注記を参照）。
 
 カメラは USB2.0 ポートへ直結する（本製品は Android/iOS 向け OTG 対応だが、
@@ -110,7 +110,7 @@ Pi 5 では通常の USB UVC カメラとして `/dev/video0` に見える）。
 
 ### オプション: ローカルプレビュー用 ILI9341
 
-`CONFIG["local_display"] = True` にする場合は、[gar-stream-rx/README.md](https://github.com/ThousandsOfTies/gar-stream-rx/blob/main/README.md)
+`CONFIG["local_display"] = True` にする場合は、[evv-app-stream-rx/README.md](https://github.com/ThousandsOfTies/evv-app-stream-rx/blob/main/README.md)
 の「1. 配線」と同じ要領で ILI9341 を Pi 5 の SPI0 に配線する
 （`VCC`→3.3V, `GND`→GND, `CS`→SPI0 CE0, `RESET`→任意の GPIO, `DC`→任意の
 GPIO, `SDI(MOSI)`→SPI0 MOSI, `SCK`→SPI0 SCLK, `LED`→3.3V）。Raspberry Pi は
@@ -227,7 +227,7 @@ python3 camera_tx.py
 
 - **`ModuleNotFoundError: No module named 'gi'`**: PyGObject はシステム
   パッケージ（`sudo apt install python3-gi`）で入れる。pip の `PyGObject`
-  はビルドが面倒で非推奨（gar-stream-rx の README と同じ注意）。
+  はビルドが面倒で非推奨（evv-app-stream-rx の README と同じ注意）。
 - **`gst-launch-1.0`/GStreamer 系コマンドが無い**: `sudo apt install
   gstreamer1.0-tools gstreamer1.0-plugins-good gstreamer1.0-plugins-bad`
   （jpegenc/jpegdec/rtpjpegpay は plugins-good、環境によっては
@@ -241,7 +241,7 @@ python3 camera_tx.py
   ネイティブモードがこれと違う場合は `CONFIG["native_width"/"native_height"/
   "native_fps"]` を実際の値に合わせる。
 - **KY-040 を回してもサイズが変わらない**: 配線/GPIO 番号を確認
-  （[gar-stream-rx/README.md](https://github.com/ThousandsOfTies/gar-stream-rx/blob/main/README.md) と同じ症状・対策）。
+  （[evv-app-stream-rx/README.md](https://github.com/ThousandsOfTies/evv-app-stream-rx/blob/main/README.md) と同じ症状・対策）。
 - **RXのSource一覧に出ない**: 同一LANでUDP 5601が通るか確認する。ルーターや
   cloud networkを越える場合はRX側だけに`GAR_STREAM_DISCOVERY_PEERS=<TX address>`を
   設定する。
@@ -249,24 +249,24 @@ python3 camera_tx.py
   RTP/UDP 5600が通るか確認する。TXログのreceiver一覧にRXが追加されるかも確認する。
 - **ローカルプレビューが真っ暗/映らない**: `local_display=True` にした際に
   `dc_gpio`/`rst_gpio` を埋め忘れていないか、配線が
-  [gar-stream-rx/README.md](https://github.com/ThousandsOfTies/gar-stream-rx/blob/main/README.md) と同じ極性/結線に
+  [evv-app-stream-rx/README.md](https://github.com/ThousandsOfTies/evv-app-stream-rx/blob/main/README.md) と同じ極性/結線に
   なっているか確認する（ILI9341 側のトラブルシューティングもそちらを参照）。
 
 ## EC2 でのシミュレーション
 
-[gar-stream-rx](https://github.com/ThousandsOfTies/gar-stream-rx) と同様、こちらも本物のボードが
-無くても `gar-tools` の linux-device ランタイム（EC2 Graviton 上で `/dev/*`
+[evv-app-stream-rx](https://github.com/ThousandsOfTies/evv-app-stream-rx) と同様、こちらも本物のボードが
+無くても `evv-tools` の linux-device ランタイム（EC2 Graviton 上で `/dev/*`
 互換を提供する仕組み）で大部分を検証できる。
 
-- **KY-040（GPIO）**: gar-stream-rx 用に追加した
-  [gar-tools/targets/linux-device/runtime/web-bridge](https://github.com/ThousandsOfTies/gar-tools/tree/main/targets/linux-device/runtime/web-bridge)
+- **KY-040（GPIO）**: evv-app-stream-rx 用に追加した
+  [evv-tools/targets/linux-device/runtime/web-bridge](https://github.com/ThousandsOfTies/evv-tools/tree/main/targets/linux-device/runtime/web-bridge)
   の rotary シミュレーション（`ROTARY_CLK_LINE`/`ROTARY_DT_LINE`/
   `ROTARY_SW_LINE` の gpio-sim 制御、Virtual Hardware Panel の「◀ ● ▶」
-  ダイヤル）がそのまま使える。gar-stream-tx と gar-stream-rx は別々の EC2
+  ダイヤル）がそのまま使える。evv-app-stream-tx と evv-app-stream-rx は別々の EC2
   インスタンス（別ターゲット）で動かす想定なので、同じ line 番号を使っても
   衝突しない。
 - **カメラ（`/dev/video0`）**: 本物の UVC カメラの CUSE シミュレーションは
-  ここでは実装していない。V4L2 の CUSE 化は `gar-tools/targets/luckfox-rv1106/
+  ここでは実装していない。V4L2 の CUSE 化は `evv-tools/targets/luckfox-rv1106/
   docs/03_CAMERA_CUSE_ROADMAP.md` に別途ロードマップがある大きめのタスクで、
   このプロジェクト単体で先取り実装するのは過剰。代わりに、同じくロードマップ
   で「transitional fallback」と位置づけられている **`v4l2loopback`** を使う:
@@ -285,11 +285,11 @@ python3 camera_tx.py
   検証できる。実際のカメラ固有の ISP/UVC ディスクリプタ挙動までは検証できない
   点に注意（それは実機 Pi 5 + 実カメラでの確認が必要）。
 - **ローカルプレビュー（`local_display=True`）を EC2 で検証する場合**:
-  gar-stream-rx 用に追加した
-  [gar-tools/targets/linux-device/runtime/ili9341-stub](https://github.com/ThousandsOfTies/gar-tools/tree/main/targets/linux-device/runtime/ili9341-stub)
+  evv-app-stream-rx 用に追加した
+  [evv-tools/targets/linux-device/runtime/ili9341-stub](https://github.com/ThousandsOfTies/evv-tools/tree/main/targets/linux-device/runtime/ili9341-stub)
   の CUSE SPI スタブ（`/dev/spidev0.0` + DC ピン問い合わせ + フレームバッファを
   Virtual Hardware Panel に表示）がそのまま使える。ILI9341 のコマンド/データ
-  プロトコルは gar-stream-rx と共通なので、追加のシミュレータ実装は不要。
+  プロトコルは evv-app-stream-rx と共通なので、追加のシミュレータ実装は不要。
 
 ## KY-040のGPIO入力デバウンス
 
